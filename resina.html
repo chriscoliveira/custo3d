@@ -77,14 +77,14 @@ legend { font-family: var(--display); font-weight: 700; font-size: 16px; padding
 .field.wide { grid-column: 1 / -1; }
 label { font-size: 13px; font-weight: 500; }
 .hint { font-size: 12px; color: var(--muted); }
-input[type="number"], input[type="text"] {
+input[type="number"], input[type="text"], select {
   width: 100%; min-width: 0;
   font: inherit; font-variant-numeric: tabular-nums;
   color: var(--fg); background: var(--bg);
   border: 1px solid var(--line); border-radius: 6px;
   padding: 9px 10px;
 }
-input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
 .result { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
 .result h2 { font-family: var(--display); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; font-weight: 500; }
@@ -151,7 +151,7 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
         <div class="grid">
           <div class="field"><label for="h">Tempo (horas)</label><input id="h" type="number" min="0" step="1" inputmode="numeric"></div>
           <div class="field"><label for="m">Tempo (minutos)</label><input id="m" type="number" min="0" max="59" step="1" inputmode="numeric"></div>
-          <div class="field"><label for="watts">Potência (W)</label><input id="watts" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Estimativa. Confira na etiqueta.</span></div>
+          <div class="field"><label for="watts">Potência (W)</label><input id="watts" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Máximo da impressora: 180 W. A média real costuma ser menor.</span></div>
           <div class="field"><label for="kwh">Tarifa (R$/kWh)</label><input id="kwh" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Veja na sua conta de luz.</span></div>
         </div>
       </fieldset>
@@ -178,13 +178,44 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
       </fieldset>
 
       <fieldset>
+        <legend>Pintura</legend>
+        <div class="grid">
+          <div class="field"><label for="pintNivel">Nível de pintura</label>
+            <select id="pintNivel">
+              <option value="nenhuma">Sem pintura</option>
+              <option value="simples">Simples (1 a 2 cores)</option>
+              <option value="media">Média</option>
+              <option value="detalhada">Detalhada</option>
+              <option value="custom">Personalizado</option>
+            </select>
+            <span class="hint">Preenche um tempo sugerido. Você pode editar.</span></div>
+          <div class="field"><label for="pintMin">Tempo por peça (min)</label><input id="pintMin" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="pintHora">Valor da hora de pintura (R$)</label><input id="pintHora" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Costuma ser maior que a hora de acabamento.</span></div>
+          <div class="field"><label for="pintTinta">Tinta, primer e verniz (R$/peça)</label><input id="pintTinta" type="number" min="0" step="any" inputmode="decimal"></div>
+        </div>
+        <p class="note">Os tempos são pontos de partida. Cronometre algumas peças suas e ajuste.</p>
+      </fieldset>
+
+      <fieldset>
         <legend>Negócio</legend>
         <div class="grid">
           <div class="field"><label for="falha">Taxa de falha (%)</label><input id="falha" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Aplicada a resina, energia e desgaste.</span></div>
-          <div class="field"><label for="margem">Margem de lucro (%)</label><input id="margem" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Sobre o preço de venda.</span></div>
+          <div class="field"><label for="margem">Margem de lucro (% sobre o custo)</label><input id="margem" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Pode passar de 100%. Com 100% o preço é o dobro do custo.</span></div>
           <div class="field"><label for="taxa">Taxas e impostos (%)</label><input id="taxa" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Marketplace, imposto, cartão.</span></div>
           <div class="field"><label for="emb">Embalagem por peça (R$)</label><input id="emb" type="number" min="0" step="any" inputmode="decimal"></div>
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Orçamento para o cliente</legend>
+        <div class="grid">
+          <div class="field wide"><label for="marca">Seu nome ou marca</label><input id="marca" type="text"><span class="hint">Aparece no topo do PDF.</span></div>
+          <div class="field wide"><label for="cliente">Cliente</label><input id="cliente" type="text"></div>
+          <div class="field"><label for="qtdPed">Quantidade pedida</label><input id="qtdPed" type="number" min="1" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="validade">Validade (dias)</label><input id="validade" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div class="field wide"><label for="obs">Observações</label><input id="obs" type="text"><span class="hint">Prazo, forma de pagamento, entrega.</span></div>
+        </div>
+        <p class="note">O PDF mostra só o preço da peça, a pintura e o total. Custos e lucro não aparecem.</p>
       </fieldset>
     </form>
 
@@ -202,7 +233,8 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
       <div class="total"><span>Custo total por peça</span><span id="tCusto">–</span></div>
       <p class="warn" id="warn" hidden></p>
       <div class="actions">
-        <button type="button" class="primary" id="copiar">Copiar resumo</button>
+        <button type="button" class="primary" id="pdf" hidden>Baixar orçamento (PDF)</button>
+        <button type="button" id="copiar">Copiar resumo</button>
         <button type="button" id="reset">Restaurar exemplo</button>
       </div>
     </aside>
@@ -214,18 +246,21 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
   <button type="button" id="verDetalhe">Ver detalhes</button>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function () {
   var DEFAULTS = {
     nome: "Miniatura 32 mm (exemplo)", qtd: 1,
-    vol: 25, sup: 5, precoKg: 160, dens: 1.1,
-    h: 3, m: 40, watts: 90, kwh: 0.95,
+    vol: 25, sup: 5, precoKg: 100, dens: 1.1,
+    h: 3, m: 40, watts: 180, kwh: 1.15,
     telaPreco: 450, telaVida: 2000, pelPreco: 90, pelVida: 150,
     ipa: 2, consum: 1, acab: 15, horaMao: 25,
-    falha: 10, margem: 40, taxa: 0, emb: 1.5
+    pintNivel: "simples", pintMin: 45, pintHora: 40, pintTinta: 3,
+    falha: 10, margem: 40, taxa: 0, emb: 1.5,
+    marca: "", cliente: "", qtdPed: 1, validade: 7, obs: ""
   };
   var KEYS = Object.keys(DEFAULTS);
-  var KEY = "precificador-saturn3ultra-v1";
+  var KEY = "precificador-saturn3ultra-v2";
   var money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
   function $(id) { return document.getElementById(id); }
   function brl(v) { return money.format(isFinite(v) ? v : 0); }
@@ -261,24 +296,29 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
     var desgaste = horas * (num("telaPreco") / telaVida + num("pelPreco") / pelVida);
     var pos = num("ipa") + num("consum");
     var mao = (num("acab") * qtd / 60) * num("horaMao");
+    var pintMao = (num("pintMin") * qtd / 60) * num("pintHora");
+    var pintMat = num("pintTinta") * qtd;
     var falha = (material + energia + desgaste) * num("falha") / 100;
     var emb = num("emb") * qtd;
-    var custoJob = material + energia + desgaste + pos + mao + falha + emb;
+    var custoJob = material + energia + desgaste + pos + mao + pintMao + pintMat + falha + emb;
 
     var margem = num("margem"), taxa = num("taxa");
-    var divisor = 1 - (margem + taxa) / 100;
+    var divisor = 1 - taxa / 100;
     var ok = divisor > 0;
-    var precoJob = ok ? custoJob / divisor : NaN;
+    var precoJob = ok ? custoJob * (1 + margem / 100) / divisor : NaN;
+    var precoSemPint = ok ? (custoJob - pintMao - pintMat) * (1 + margem / 100) / divisor : NaN;
 
     last = {
       qtd: qtd, horas: horas, ok: ok,
       custoJob: custoJob, precoJob: precoJob,
+      precoSemPint: precoSemPint, temPint: pintMao + pintMat > 0,
       rows: [
         ["Resina", material], ["Energia", energia], ["Desgaste de tela e película", desgaste],
-        ["Álcool e consumíveis", pos], ["Mão de obra", mao], ["Falhas", falha], ["Embalagem", emb]
+        ["Álcool e consumíveis", pos], ["Acabamento (mão de obra)", mao],
+        ["Pintura (mão de obra)", pintMao], ["Tinta, primer e verniz", pintMat], ["Falhas", falha], ["Embalagem", emb]
       ],
-      lucroJob: ok ? precoJob * margem / 100 : NaN,
-      taxaJob: ok ? precoJob * taxa / 100 : NaN
+      taxaJob: ok ? precoJob * taxa / 100 : NaN,
+      lucroJob: ok ? precoJob - precoJob * taxa / 100 - custoJob : NaN
     };
     render();
   }
@@ -288,7 +328,12 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
     var precoUn = d.precoJob / q;
     $("priceBig").textContent = d.ok ? brl(precoUn) : "–";
     $("barPrice").textContent = d.ok ? brl(precoUn) : "–";
-    $("priceSub").textContent = d.ok && q > 1 ? "Placa completa: " + brl(d.precoJob) + " (" + q + " peças)" : "";
+    var sub = [];
+    var nPed = Math.max(1, Math.round(num("qtdPed")) || 1);
+    if (d.ok && q > 1) sub.push("Placa completa: " + brl(d.precoJob) + " (" + q + " peças)");
+    if (d.ok && d.temPint) sub.push("Sem pintura: " + brl(d.precoSemPint / q) + " por peça");
+    if (d.ok && nPed > 1) sub.push("Pedido de " + nPed + ": " + brl(r2(precoUn) * nPed));
+    $("priceSub").textContent = sub.join(" · ");
     $("kCusto").textContent = brl(d.custoJob / q);
     $("kLucro").textContent = d.ok ? brl(d.lucroJob / q) : "–";
     $("kTaxa").textContent = d.ok ? brl(d.taxaJob / q) : "–";
@@ -313,7 +358,7 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
     var w = $("warn");
     if (!d.ok) {
       w.hidden = false;
-      w.textContent = "Margem mais taxas chegam a 100% ou mais. Reduza um dos dois para calcular o preço.";
+      w.textContent = "As taxas chegam a 100%. Reduza o valor para calcular o preço.";
     } else {
       w.hidden = true;
     }
@@ -350,6 +395,122 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
 
   $("reset").addEventListener("click", function () { fill(DEFAULTS); save(); calc(); });
   $("verDetalhe").addEventListener("click", function () { $("resultado").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  var PRESETS = { nenhuma: 0, simples: 45, media: 90, detalhada: 180 };
+  $("pintNivel").addEventListener("input", function () {
+    if (PRESETS[this.value] !== undefined) $("pintMin").value = PRESETS[this.value];
+  });
+  $("pintMin").addEventListener("input", function () { $("pintNivel").value = "custom"; });
+
+  function r2(v) { return Math.round(v * 100) / 100; }
+  function clean(s) {
+    return String(s || "").replace(/ /g, " ").replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA1-\xFF]/g, "");
+  }
+  function pBrl(v) { return clean(brl(v)); }
+
+  function buildPdf() {
+    var J = window.jspdf && window.jspdf.jsPDF;
+    if (!J) return null;
+    var d = last, q = d.qtd;
+    var n = Math.max(1, Math.round(num("qtdPed")) || 1);
+    var doc = new J({ unit: "mm", format: "a4" });
+    var L = 20, R = 190, y = 24;
+    var teal = [11, 122, 133], ink = [19, 34, 42], gray = [82, 102, 111];
+    function color(c) { doc.setTextColor(c[0], c[1], c[2]); }
+
+    doc.setFont("helvetica", "bold"); doc.setFontSize(22); color(teal);
+    doc.text("ORÇAMENTO", L, y);
+    var marca = clean($("marca").value.trim());
+    if (marca) { doc.setFontSize(13); color(ink); doc.text(marca, R, y, { align: "right" }); }
+    y += 7;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); color(gray);
+    doc.text("Data: " + new Date().toLocaleDateString("pt-BR"), L, y);
+    y += 12;
+
+    color(ink);
+    var cli = clean($("cliente").value.trim());
+    if (cli) {
+      doc.setFont("helvetica", "bold"); doc.text("Cliente:", L, y);
+      doc.setFont("helvetica", "normal"); doc.text(cli, L + 18, y);
+      y += 10;
+    }
+
+    doc.setFillColor(232, 238, 240); doc.rect(L, y - 5, R - L, 8, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10);
+    doc.text("Descrição", L + 2, y);
+    doc.text("Qtd", 128, y, { align: "right" });
+    doc.text("Valor unit.", 158, y, { align: "right" });
+    doc.text("Subtotal", R - 2, y, { align: "right" });
+    y += 9;
+    doc.setFont("helvetica", "normal");
+
+    var nome = clean($("nome").value.trim()) || "Peça impressa em resina 3D";
+    var unit = r2(d.precoJob / q);
+    var NIV = { simples: " (simples)", media: " (média)", detalhada: " (detalhada)", custom: "" };
+    var items = [];
+    if (d.temPint) {
+      var sem = r2(d.precoSemPint / q);
+      items.push([nome + " - sem pintura", sem]);
+      items.push(["Pintura" + (NIV[$("pintNivel").value] || ""), r2(unit - sem)]);
+    } else {
+      items.push([nome, unit]);
+    }
+    items.forEach(function (it) {
+      var lines = doc.splitTextToSize(clean(it[0]), 88);
+      doc.text(lines, L + 2, y);
+      doc.text(String(n), 128, y, { align: "right" });
+      doc.text(pBrl(it[1]), 158, y, { align: "right" });
+      doc.text(pBrl(r2(it[1] * n)), R - 2, y, { align: "right" });
+      y += lines.length * 5 + 2;
+      doc.setDrawColor(211, 220, 224); doc.line(L, y - 3, R, y - 3);
+      y += 3;
+    });
+
+    y += 2;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13); color(teal);
+    doc.text("Total", 158, y, { align: "right" });
+    doc.text(pBrl(r2(unit * n)), R - 2, y, { align: "right" });
+    y += 14;
+
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); color(ink);
+    var val = Math.round(num("validade"));
+    if (val > 0) {
+      var ate = new Date(Date.now() + val * 86400000).toLocaleDateString("pt-BR");
+      doc.text("Orçamento válido por " + val + " dias (até " + ate + ").", L, y);
+      y += 8;
+    }
+    var obs = clean($("obs").value.trim());
+    if (obs) {
+      doc.setFont("helvetica", "bold"); doc.text("Observações", L, y); y += 6;
+      doc.setFont("helvetica", "normal");
+      doc.text(doc.splitTextToSize(obs, R - L), L, y);
+    }
+    return doc;
+  }
+
+  var dl = null;
+  if (window.claude && window.claude.use) {
+    window.claude.use("downloads").then(function (d) { dl = d; if (d) $("pdf").hidden = false; }, function () {});
+  }
+  $("pdf").addEventListener("click", function () {
+    var btn = this;
+    function flash(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = "Baixar orçamento (PDF)"; }, 2400); }
+    if (!dl) return;
+    if (!last.ok) { flash("Corrija as taxas"); return; }
+    var doc = null;
+    try { doc = buildPdf(); } catch (e) { doc = null; }
+    if (!doc) { flash("Não foi possível gerar o PDF"); return; }
+    var slug = ($("nome").value || "peca").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "peca";
+    dl.save({ filename: "orcamento-" + slug + ".pdf", data: doc.output("blob") }).then(
+      function () { flash("PDF salvo"); },
+      function (err) {
+        var c = err && err.code;
+        if (c === "declined") return;
+        flash(c === "host_unavailable" ? "Abra no navegador para baixar" : "Não foi possível salvar");
+      }
+    );
+  });
+
   $("f").addEventListener("input", function () { save(); calc(); });
 
   load();
