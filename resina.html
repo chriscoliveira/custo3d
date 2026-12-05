@@ -1,0 +1,360 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Precificador Saturn 3 Ultra</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: formulário em seções à esquerda, painel de resultado fixo à direita; no celular, barra de preço fixa embaixo. */
+:root {
+  --bg: #F2F5F6;
+  --surface: #FFFFFF;
+  --surface-2: #E8EEF0;
+  --line: #D3DCE0;
+  --fg: #13222A;
+  --muted: #52666F;
+  --accent: #0B7A85;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #D6EEF0;
+  --warn: #A8530A;
+  --display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1519;
+    --surface: #152127;
+    --surface-2: #1C2B32;
+    --line: #2A3D46;
+    --fg: #E6EEF1;
+    --muted: #93A9B3;
+    --accent: #3CC4D0;
+    --accent-ink: #06262A;
+    --accent-soft: #123B40;
+    --warn: #F0A35A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1519;
+  --surface: #152127;
+  --surface-2: #1C2B32;
+  --line: #2A3D46;
+  --fg: #E6EEF1;
+  --muted: #93A9B3;
+  --accent: #3CC4D0;
+  --accent-ink: #06262A;
+  --accent-soft: #123B40;
+  --warn: #F0A35A;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 96px;
+}
+.wrap { max-width: 1060px; margin: 0 auto; }
+header { margin-bottom: 20px; }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 6px; }
+h1 { font-family: var(--display); font-size: clamp(26px, 5vw, 36px); line-height: 1.1; margin: 0 0 8px; text-wrap: balance; }
+.lead { color: var(--muted); margin: 0; max-width: 60ch; }
+.layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr) 360px; }
+  .result { position: sticky; top: 16px; }
+  .bar { display: none !important; }
+  body { padding-bottom: 32px; }
+}
+form { display: grid; gap: 16px; min-width: 0; }
+fieldset { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 14px 16px 16px; margin: 0; min-width: 0; }
+legend { font-family: var(--display); font-weight: 700; font-size: 16px; padding: 0 6px; margin-left: -6px; }
+.grid { display: grid; gap: 12px 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+label { font-size: 13px; font-weight: 500; }
+.hint { font-size: 12px; color: var(--muted); }
+input[type="number"], input[type="text"] {
+  width: 100%; min-width: 0;
+  font: inherit; font-variant-numeric: tabular-nums;
+  color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 9px 10px;
+}
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
+.result { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+.result h2 { font-family: var(--display); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; font-weight: 500; }
+.price { font-family: var(--display); font-weight: 700; font-size: clamp(38px, 9vw, 48px); line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--accent); }
+.sub { color: var(--muted); font-size: 13px; margin-top: 4px; min-height: 1.5em; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+.kpi { background: var(--surface-2); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+.kpi span { display: block; font-size: 12px; color: var(--muted); }
+.kpi strong { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; }
+.rows { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 10px; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; font-size: 13px; }
+.row b { font-weight: 500; }
+.row i { font-style: normal; font-variant-numeric: tabular-nums; }
+.track { grid-column: 1 / -1; height: 6px; background: var(--surface-2); border-radius: 3px; overflow: hidden; }
+.fill { height: 100%; background: var(--accent); border-radius: 3px; width: 0; transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .fill { transition: none; } }
+.total { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.warn { color: var(--warn); font-size: 13px; margin: 10px 0 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+button { font: inherit; font-weight: 600; font-size: 14px; border-radius: 6px; padding: 9px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); color: var(--fg); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding-top: 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.bar small { display: block; color: var(--muted); font-size: 12px; }
+.bar strong { font-family: var(--display); font-size: 24px; color: var(--accent); font-variant-numeric: tabular-nums; }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Resina · Elegoo Saturn 3 Ultra</p>
+    <h1>Precificador Saturn 3 Ultra</h1>
+    <p class="lead">Preencha com os dados da placa que você fatiou. O preço sugerido atualiza na hora e os valores ficam salvos neste navegador.</p>
+  </header>
+
+  <div class="layout">
+    <form id="f" autocomplete="off" onsubmit="return false">
+      <fieldset>
+        <legend>Peça</legend>
+        <div class="grid">
+          <div class="field wide"><label for="nome">Nome da peça</label><input id="nome" type="text"></div>
+          <div class="field"><label for="qtd">Peças na placa</label><input id="qtd" type="number" min="1" step="1" inputmode="numeric"><span class="hint">Os resultados saem por peça.</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Resina</legend>
+        <div class="grid">
+          <div class="field"><label for="vol">Volume da placa (ml)</label><input id="vol" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Valor do fatiador, com suportes.</span></div>
+          <div class="field"><label for="sup">Perda extra (%)</label><input id="sup" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Sobra na cuba, limpeza.</span></div>
+          <div class="field"><label for="precoKg">Preço da resina (R$/kg)</label><input id="precoKg" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="dens">Densidade (g/ml)</label><input id="dens" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Resinas comuns: 1,05 a 1,15.</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Impressão e energia</legend>
+        <div class="grid">
+          <div class="field"><label for="h">Tempo (horas)</label><input id="h" type="number" min="0" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="m">Tempo (minutos)</label><input id="m" type="number" min="0" max="59" step="1" inputmode="numeric"></div>
+          <div class="field"><label for="watts">Potência (W)</label><input id="watts" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Estimativa. Confira na etiqueta.</span></div>
+          <div class="field"><label for="kwh">Tarifa (R$/kWh)</label><input id="kwh" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Veja na sua conta de luz.</span></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Desgaste da impressora</legend>
+        <div class="grid">
+          <div class="field"><label for="telaPreco">Tela LCD (R$)</label><input id="telaPreco" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="telaVida">Vida da tela (horas)</label><input id="telaVida" type="number" min="1" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="pelPreco">Película FEP/ACF (R$)</label><input id="pelPreco" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="pelVida">Vida da película (horas)</label><input id="pelVida" type="number" min="1" step="any" inputmode="decimal"></div>
+        </div>
+        <p class="note">Vidas úteis são estimativas. Ajuste conforme o que você observa na sua máquina.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Pós-processamento</legend>
+        <div class="grid">
+          <div class="field"><label for="ipa">Álcool IPA por placa (R$)</label><input id="ipa" type="number" min="0" step="any" inputmode="decimal"></div>
+          <div class="field"><label for="consum">Luvas, papel, lixa (R$)</label><input id="consum" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Por placa.</span></div>
+          <div class="field"><label for="acab">Acabamento por peça (min)</label><input id="acab" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Lavar, curar, remover suporte.</span></div>
+          <div class="field"><label for="horaMao">Valor da sua hora (R$)</label><input id="horaMao" type="number" min="0" step="any" inputmode="decimal"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Negócio</legend>
+        <div class="grid">
+          <div class="field"><label for="falha">Taxa de falha (%)</label><input id="falha" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Aplicada a resina, energia e desgaste.</span></div>
+          <div class="field"><label for="margem">Margem de lucro (%)</label><input id="margem" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Sobre o preço de venda.</span></div>
+          <div class="field"><label for="taxa">Taxas e impostos (%)</label><input id="taxa" type="number" min="0" step="any" inputmode="decimal"><span class="hint">Marketplace, imposto, cartão.</span></div>
+          <div class="field"><label for="emb">Embalagem por peça (R$)</label><input id="emb" type="number" min="0" step="any" inputmode="decimal"></div>
+        </div>
+      </fieldset>
+    </form>
+
+    <aside class="result" id="resultado" aria-live="polite">
+      <h2>Preço sugerido por peça</h2>
+      <div class="price" id="priceBig">R$ 0,00</div>
+      <div class="sub" id="priceSub"></div>
+      <div class="kpis">
+        <div class="kpi"><span>Custo por peça</span><strong id="kCusto">–</strong></div>
+        <div class="kpi"><span>Lucro por peça</span><strong id="kLucro">–</strong></div>
+        <div class="kpi"><span>Taxas por peça</span><strong id="kTaxa">–</strong></div>
+        <div class="kpi"><span>Lucro por hora</span><strong id="kHora">–</strong></div>
+      </div>
+      <ul class="rows" id="rows"></ul>
+      <div class="total"><span>Custo total por peça</span><span id="tCusto">–</span></div>
+      <p class="warn" id="warn" hidden></p>
+      <div class="actions">
+        <button type="button" class="primary" id="copiar">Copiar resumo</button>
+        <button type="button" id="reset">Restaurar exemplo</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="bar" id="bar">
+  <div><small>Preço sugerido por peça</small><strong id="barPrice">R$ 0,00</strong></div>
+  <button type="button" id="verDetalhe">Ver detalhes</button>
+</div>
+
+<script>
+(function () {
+  var DEFAULTS = {
+    nome: "Miniatura 32 mm (exemplo)", qtd: 1,
+    vol: 25, sup: 5, precoKg: 160, dens: 1.1,
+    h: 3, m: 40, watts: 90, kwh: 0.95,
+    telaPreco: 450, telaVida: 2000, pelPreco: 90, pelVida: 150,
+    ipa: 2, consum: 1, acab: 15, horaMao: 25,
+    falha: 10, margem: 40, taxa: 0, emb: 1.5
+  };
+  var KEYS = Object.keys(DEFAULTS);
+  var KEY = "precificador-saturn3ultra-v1";
+  var money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+  function $(id) { return document.getElementById(id); }
+  function brl(v) { return money.format(isFinite(v) ? v : 0); }
+  function num(id) { var v = parseFloat($(id).value); return isFinite(v) && v >= 0 ? v : 0; }
+
+  function fill(values) {
+    KEYS.forEach(function (k) { $(k).value = values[k] !== undefined ? values[k] : DEFAULTS[k]; });
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) { fill(JSON.parse(raw)); return; }
+    } catch (e) {}
+    fill(DEFAULTS);
+  }
+  function save() {
+    try {
+      var o = {};
+      KEYS.forEach(function (k) { o[k] = $(k).value; });
+      localStorage.setItem(KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+
+  var last = null;
+
+  function calc() {
+    var qtd = Math.max(1, Math.round(num("qtd")) || 1);
+    var horas = num("h") + num("m") / 60;
+    var material = num("vol") * (1 + num("sup") / 100) * num("dens") / 1000 * num("precoKg");
+    var energia = (num("watts") / 1000) * horas * num("kwh");
+    var telaVida = Math.max(1, num("telaVida"));
+    var pelVida = Math.max(1, num("pelVida"));
+    var desgaste = horas * (num("telaPreco") / telaVida + num("pelPreco") / pelVida);
+    var pos = num("ipa") + num("consum");
+    var mao = (num("acab") * qtd / 60) * num("horaMao");
+    var falha = (material + energia + desgaste) * num("falha") / 100;
+    var emb = num("emb") * qtd;
+    var custoJob = material + energia + desgaste + pos + mao + falha + emb;
+
+    var margem = num("margem"), taxa = num("taxa");
+    var divisor = 1 - (margem + taxa) / 100;
+    var ok = divisor > 0;
+    var precoJob = ok ? custoJob / divisor : NaN;
+
+    last = {
+      qtd: qtd, horas: horas, ok: ok,
+      custoJob: custoJob, precoJob: precoJob,
+      rows: [
+        ["Resina", material], ["Energia", energia], ["Desgaste de tela e película", desgaste],
+        ["Álcool e consumíveis", pos], ["Mão de obra", mao], ["Falhas", falha], ["Embalagem", emb]
+      ],
+      lucroJob: ok ? precoJob * margem / 100 : NaN,
+      taxaJob: ok ? precoJob * taxa / 100 : NaN
+    };
+    render();
+  }
+
+  function render() {
+    var d = last, q = d.qtd;
+    var precoUn = d.precoJob / q;
+    $("priceBig").textContent = d.ok ? brl(precoUn) : "–";
+    $("barPrice").textContent = d.ok ? brl(precoUn) : "–";
+    $("priceSub").textContent = d.ok && q > 1 ? "Placa completa: " + brl(d.precoJob) + " (" + q + " peças)" : "";
+    $("kCusto").textContent = brl(d.custoJob / q);
+    $("kLucro").textContent = d.ok ? brl(d.lucroJob / q) : "–";
+    $("kTaxa").textContent = d.ok ? brl(d.taxaJob / q) : "–";
+    $("kHora").textContent = d.ok && d.horas > 0 ? brl(d.lucroJob / d.horas) : "–";
+    $("tCusto").textContent = brl(d.custoJob / q);
+
+    var rows = $("rows");
+    rows.textContent = "";
+    d.rows.forEach(function (r) {
+      var share = d.custoJob > 0 ? r[1] / d.custoJob * 100 : 0;
+      var li = document.createElement("li");
+      li.className = "row";
+      var b = document.createElement("b"); b.textContent = r[0];
+      var i = document.createElement("i"); i.textContent = brl(r[1] / q) + " · " + Math.round(share) + "%";
+      var t = document.createElement("div"); t.className = "track";
+      var f = document.createElement("div"); f.className = "fill"; f.style.width = share + "%";
+      t.appendChild(f);
+      li.appendChild(b); li.appendChild(i); li.appendChild(t);
+      rows.appendChild(li);
+    });
+
+    var w = $("warn");
+    if (!d.ok) {
+      w.hidden = false;
+      w.textContent = "Margem mais taxas chegam a 100% ou mais. Reduza um dos dois para calcular o preço.";
+    } else {
+      w.hidden = true;
+    }
+  }
+
+  function summary() {
+    var d = last, q = d.qtd, nome = $("nome").value.trim() || "Peça";
+    var lines = [
+      nome + (q > 1 ? " (" + q + " peças na placa)" : ""),
+      "Preço sugerido por peça: " + (d.ok ? brl(d.precoJob / q) : "–"),
+      "Custo por peça: " + brl(d.custoJob / q),
+      "Lucro por peça: " + (d.ok ? brl(d.lucroJob / q) : "–")
+    ];
+    d.rows.forEach(function (r) { lines.push("- " + r[0] + ": " + brl(r[1] / q)); });
+    return lines.join("\n");
+  }
+
+  $("copiar").addEventListener("click", function () {
+    var btn = this, text = summary();
+    function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = "Copiar resumo"; }, 1600); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      done(ok ? "Copiado" : "Não foi possível copiar");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done("Copiado"); }, fallback);
+    } else { fallback(); }
+  });
+
+  $("reset").addEventListener("click", function () { fill(DEFAULTS); save(); calc(); });
+  $("verDetalhe").addEventListener("click", function () { $("resultado").scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("f").addEventListener("input", function () { save(); calc(); });
+
+  load();
+  calc();
+})();
+</script>
+
+</body></html>
