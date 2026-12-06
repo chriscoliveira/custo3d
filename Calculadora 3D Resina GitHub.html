@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Calculadora 3D Resina — Saturn 3 Ultra + PDF para GitHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f2f4f3; --surface:#ffffff; --surface2:#eef2f0; --line:#dde3e0;
+  --text:#101918; --muted:#5b6b66; --muted2:#7a8a85;
+  --teal:#0d4f4a; --teal2:#0f766e; --orange:#e85d1f; --orange-bg:#fff1e8;
+  --green:#15803d; --radius:18px;
+  --shadow:0 10px 30px rgba(16,25,24,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e1514; --surface:#16201e; --surface2:#1c2a27; --line:#2a3a36; --text:#edf3f1; --muted:#a7b8b2; --muted2:#8aa099; --teal:#2dd4bf; --teal2:#2dd4bf; --orange:#fb7a3a; --orange-bg:#2b1e16; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--teal2)}
+button,input,select,textarea{font:inherit}
+button{min-height:44px}
+.top{max-width:1180px;margin:0 auto;padding:28px 20px 0}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600}
+.badge i{width:8px;height:8px;background:#22c55e;border-radius:50%;display:block}
+h1,h2,h3{font-family:Archivo,sans-serif;line-height:.95;letter-spacing:-.02em}
+h1{font-size:clamp(36px,6vw,62px);margin:16px 0 12px;max-width:760px}
+h1 span{color:var(--orange)}
+.lead{font-size:18px;color:var(--muted);max-width:680px;margin:0}
+.specs{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 6px}
+.spec{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.spec b{display:block;font-family:JetBrains Mono,monospace;font-size:15px}
+.spec span{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.layout{max-width:1180px;margin:0 auto;padding:18px 20px 28px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.card h2{font-size:22px;margin:0 0 6px}
+.card h3{font-size:16px;margin:22px 0 10px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.field small{display:block;color:var(--muted);font-size:12px;margin-top:5px;line-height:1.4}
+.inputwrap{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.inputwrap span{padding:0 10px;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+.inputwrap input,.inputwrap select{width:100%;border:0;background:transparent;padding:12px 10px;outline:none;color:var(--text);min-height:44px}
+.field>input,.field>select,.field>textarea{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);min-height:44px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:38px}
+.chip.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.result{position:sticky;top:16px}
+.pricebox{background:var(--teal);color:#fff;border-radius:16px;padding:20px;margin:16px 0}
+@media (prefers-color-scheme: dark){.pricebox{background:#0f766e}}
+.pricebox small{opacity:.85;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.price{font-family:JetBrains Mono,monospace;font-size:42px;font-weight:700;line-height:1;margin:6px 0}
+.pricebox p{margin:0;opacity:.9;font-size:14px}
+.rows{margin-top:6px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row span{color:var(--muted)} .row b{font-family:JetBrains Mono,monospace;white-space:nowrap}
+.row.total{font-size:15px} .row.total span{color:var(--text);font-weight:700}
+.bar{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden;display:flex;margin:14px 0 6px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.btn{border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--text);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.btn.primary{background:var(--orange);color:#fff;border-color:var(--orange)}
+.btn.dark{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn.full{grid-column:1/-1}
+.quote{background:#fff;color:#111;border:1px solid #e5e7eb;border-radius:14px;padding:20px;margin-top:16px}
+@media (prefers-color-scheme: dark){.quote{background:#fff;color:#111}}
+.quote-head{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #111;padding-bottom:12px}
+.quote-head b{font-family:Archivo,sans-serif;font-size:18px}
+.quote table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.quote td,.quote th{padding:7px 0;border-bottom:1px solid #e5e7eb;text-align:left}
+.quote td:last-child,.quote th:last-child{text-align:right;font-family:JetBrains Mono,monospace}
+.github{max-width:1180px;margin:0 auto;padding:0 20px 30px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.steps{counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.steps li:last-child{border:0}
+.num{width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:var(--orange-bg);color:var(--orange);display:grid;place-items:center;font-weight:800;font-family:JetBrains Mono,monospace}
+.steps b{display:block} .steps p{margin:2px 0 0;color:var(--muted);font-size:14px}
+code{font-family:JetBrains Mono,monospace;font-size:12.5px;background:var(--surface2);padding:2px 6px;border-radius:6px;border:1px solid var(--line)}
+.saved{margin-top:16px}
+.saved-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.saved-item b{display:block} .saved-item span{font-size:13px;color:var(--muted)}
+.mini{ min-height:36px;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#111;color:#fff;padding:12px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1}
+.foot{max-width:1180px;margin:0 auto;padding:0 20px 36px;color:var(--muted);font-size:13px}
+@media(max-width:900px){.layout,.github{grid-template-columns:1fr}.result{position:static}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.grid2,.grid3,.btns{grid-template-columns:1fr}.top{padding-top:20px}.card{padding:18px}.price{font-size:36px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="badge"><i></i> Versão estática para GitHub Pages • Exporta PDF</div>
+  <h1>Precifique sua resina <span>sem chute.</span></h1>
+  <p class="lead">Calculadora feita para a sua <strong>Elegoo Saturn 3 Ultra</strong>. Você preenche ml e tempo do fatiador, ela soma resina, energia, desgaste, consumíveis e mão de obra — e gera o orçamento em PDF na hora.</p>
+  <div class="specs">
+    <div class="spec"><b>218,88 × 122,88 × 260 mm</b><span>Volume de impressão</span></div>
+    <div class="spec"><b>12K • 19 × 24 µm</b><span>Resolução XY</span></div>
+    <div class="spec"><b>~110 W médio</b><span>Consumo em uso</span></div>
+    <div class="spec"><b>180 W máx.</b><span>Potência da fonte</span></div>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- FORM -->
+  <section class="card" aria-label="Dados para cálculo">
+    <h2>Dados da peça</h2>
+    <p class="sub">Os dois números que importam vêm do Chitubox / Lychee: volume em ml (já com suportes) e tempo estimado.</p>
+    <div class="grid2">
+      <div class="field"><label for="pieceName">Nome da peça</label><input id="pieceName" value="Miniatura 54 mm" placeholder="Ex.: Busto, miniatura..."></div>
+      <div class="field"><label for="clientName">Cliente (vai no PDF)</label><input id="clientName" placeholder="Nome do cliente — opcional"></div>
+      <div class="field"><label for="qty">Quantidade</label><div class="inputwrap"><input id="qty" type="number" min="1" step="1" value="1"><span>un.</span></div></div>
+      <div class="field"><label for="ml">Resina por peça</label><div class="inputwrap"><input id="ml" type="number" min="0" step="0.1" value="65"><span>ml</span></div><small>Use o ml do fatiador, já incluindo suportes.</small></div>
+      <div class="field"><label for="hours">Tempo de impressão</label><div class="inputwrap"><input id="hours" type="number" min="0" step="0.1" value="3"><span>horas</span></div></div>
+      <div class="field"><label for="laborMin">Mão de obra por peça</label><div class="inputwrap"><input id="laborMin" type="number" min="0" step="1" value="20"><span>min</span></div><small>Lavar, curar, tirar suporte, lixar e embalar.</small></div>
+    </div>
+
+    <h3>Tipo de resina</h3>
+    <div class="presets" id="resinPresets">
+      <button class="chip" data-price="150">Standard • R$ 150/L</button>
+      <button class="chip active" data-price="180">Standard+ • R$ 180/L</button>
+      <button class="chip" data-price="210">ABS-Like • R$ 210/L</button>
+      <button class="chip" data-price="240">Tough / Flex • R$ 240/L</button>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="resinPrice">Preço da resina</label><div class="inputwrap"><span>R$</span><input id="resinPrice" type="number" min="0" step="1" value="180"><span>/ litro</span></div></div>
+      <div class="field"><label for="loss">Perda de resina</label><div class="inputwrap"><input id="loss" type="number" min="0" step="1" value="10"><span>%</span></div><small>Suportes, respingo, filtragem e o que fica no tanque. Normal: 8–15%.</small></div>
+    </div>
+
+    <h3>Meus custos</h3>
+    <div class="grid2">
+      <div class="field"><label for="hourly">Quanto vale sua hora</label><div class="inputwrap"><span>R$</span><input id="hourly" type="number" min="0" step="1" value="30"><span>/ h</span></div></div>
+      <div class="field"><label for="tariff">Tarifa de energia</label><div class="inputwrap"><span>R$</span><input id="tariff" type="number" min="0" step="0.01" value="0.95"><span>/ kWh</span></div><small>Veja na sua conta de luz, já com impostos.</small></div>
+      <div class="field"><label for="power">Potência média</label><div class="inputwrap"><input id="power" type="number" min="0" step="5" value="110"><span>W</span></div></div>
+      <div class="field"><label for="consum">Consumíveis / peça</label><div class="inputwrap"><span>R$</span><input id="consum" type="number" min="0" step="0.5" value="3"><span></span></div><small>IPA/álcool, luvas, papel, filtro, primer — rateado.</small></div>
+      <div class="field"><label for="wear">Desgaste / peça</label><div class="inputwrap"><span>R$</span><input id="wear" type="number" min="0" step="0.5" value="2.50"><span></span></div><small>Tela LCD + filme ACF/FEP divididos pela vida útil.</small></div>
+      <div class="field"><label for="extra">Outros custos / peça</label><div class="inputwrap"><span>R$</span><input id="extra" type="number" min="0" step="0.5" value="0"><span></span></div><small>Embalagem, envio local, pintura, etc.</small></div>
+    </div>
+
+    <h3>Margem e risco</h3>
+    <div class="grid2">
+      <div class="field"><label for="failure">Taxa de falha</label><div class="inputwrap"><input id="failure" type="number" min="0" step="1" value="10"><span>%</span></div><small>Cobre reimpressões. Peça grande / oca: use 15–20%.</small></div>
+      <div class="field"><label for="margin">Margem de lucro</label><div class="inputwrap"><input id="margin" type="number" min="0" step="5" value="60"><span>%</span></div><small>Sobre o custo já com falha. 60% é um bom ponto de partida.</small></div>
+    </div>
+    <div class="field" style="margin-top:14px"><label for="notes">Observações do orçamento (vão no PDF)</label><textarea id="notes" rows="2" placeholder="Ex.: Prazo de 5 dias úteis. Pintura não inclusa.">Validade de 7 dias. Prazo a combinar após aprovação.</textarea></div>
+  </section>
+
+  <!-- RESULT -->
+  <aside class="card result" aria-label="Resultado">
+    <h2>Preço sugerido</h2>
+    <p class="sub" style="margin-bottom:0">Atualiza enquanto você digita.</p>
+    <div class="pricebox">
+      <small>Total do orçamento</small>
+      <div class="price" id="totalPrice">R$ 50,53</div>
+      <p><span id="unitPrice">R$ 50,53</span> por unidade • <span id="qtyLabel">1 unidade</span></p>
+    </div>
+
+    <div class="bar" id="bar"><i style="background:#0f766e"></i><i style="background:#e85d1f"></i><i style="background:#eab308"></i><i style="background:#64748b"></i></div>
+    <div class="legend"><span><i style="background:#0f766e"></i>Resina</span><span><i style="background:#e85d1f"></i>Mão de obra</span><span><i style="background:#eab308"></i>Consumíveis + desgaste</span><span><i style="background:#64748b"></i>Energia + outros</span></div>
+
+    <div class="rows">
+      <div class="row"><span>Resina (com perda)</span><b id="rResin">R$ 12,87</b></div>
+      <div class="row"><span>Energia</span><b id="rEnergy">R$ 0,31</b></div>
+      <div class="row"><span>Consumíveis</span><b id="rConsum">R$ 3,00</b></div>
+      <div class="row"><span>Desgaste tela + filme</span><b id="rWear">R$ 2,50</b></div>
+      <div class="row"><span>Mão de obra</span><b id="rLabor">R$ 10,00</b></div>
+      <div class="row"><span>Outros</span><b id="rExtra">R$ 0,00</b></div>
+      <div class="row"><span>Custo de produção / un.</span><b id="rSubtotal">R$ 28,68</b></div>
+      <div class="row"><span>Com taxa de falha</span><b id="rFailure">R$ 31,55</b></div>
+      <div class="row"><span>Lucro estimado / un.</span><b id="rProfit" style="color:var(--green)">R$ 18,93</b></div>
+      <div class="row total"><span>Custo total (sem margem)</span><b id="rTotalCost">R$ 31,55</b></div>
+    </div>
+
+    <div class="btns">
+      <button class="btn primary full" id="btnPdf">⬇ &nbsp;Exportar orçamento em PDF</button>
+      <button class="btn dark" id="btnSave">Salvar na lista</button>
+      <button class="btn" id="btnCopy">Copiar resumo</button>
+      <button class="btn" id="btnExample">Exemplo: 65 ml</button>
+      <button class="btn" id="btnReset">Limpar campos</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--muted);margin:12px 0 0">A lista salva fica só nesta sessão, nesta aba — perfeita para a versão do GitHub Pages, que não tem servidor. Para guardar definitivo, exporte o PDF.</p>
+
+    <!-- Quote preview -->
+    <div class="quote" id="quotePreview">
+      <div class="quote-head"><div><b>ORÇAMENTO</b><div style="font-size:13px;color:#555">Impressão 3D em resina — Elegoo Saturn 3 Ultra</div></div><div style="text-align:right;font-size:13px"><div id="qDate">—</div><div id="qNum">#001</div></div></div>
+      <div style="margin-top:12px;font-size:14px"><b id="qPiece">Miniatura 54 mm</b> <span id="qClient" style="color:#555"></span><div style="color:#555;font-size:13px" id="qMeta">65 ml • 3,0 h de impressão • 20 min de acabamento</div></div>
+      <table><tr><th>Item</th><th>Valor / un.</th></tr>
+      <tr><td>Resina + perda</td><td id="qResin">R$ 12,87</td></tr>
+      <tr><td>Energia, consumíveis e desgaste</td><td id="qOther">R$ 5,81</td></tr>
+      <tr><td>Mão de obra</td><td id="qLabor">R$ 10,00</td></tr>
+      <tr><td><b>Total final</b></td><td><b id="qTotal">R$ 50,53</b></td></tr></table>
+      <p style="font-size:12px;color:#555;margin:10px 0 0" id="qNotes">Validade de 7 dias. Prazo a combinar após aprovação.</p>
+    </div>
+
+    <div class="saved" id="savedWrap" style="display:none">
+      <h3 style="margin-bottom:4px">Orçamentos salvos nesta sessão</h3>
+      <div id="savedList"></div>
+    </div>
+  </aside>
+</main>
+
+<section class="github">
+  <article class="card">
+    <h2>Como colocar no GitHub Pages</h2>
+    <p class="sub">Esta página é um único <code>index.html</code> — sem servidor e sem banco de dados. É exatamente o que o GitHub Pages hospeda de graça.</p>
+    <ol class="steps">
+      <li><span class="num">1</span><div><b>Crie um repositório</b><p>No GitHub: <em>New repository</em> → nome como <code>calculadora-3d-resina</code> → Public → Create.</p></div></li>
+      <li><span class="num">2</span><div><b>Envie este arquivo</b><p><em>Add file → Upload files</em> → envie este arquivo renomeado para <code>index.html</code> → Commit.</p></div></li>
+      <li><span class="num">3</span><div><b>Ative o Pages</b><p><em>Settings → Pages → Branch: main / (root) → Save</em>. Em ~1 minuto seu site entra no ar.</p></div></li>
+      <li><span class="num">4</span><div><b>Use e compartilhe</b><p>O link fica como <code>seu-usuario.github.io/calculadora-3d-resina</code>. Funciona no celular e no PC.</p></div></li>
+    </ol>
+    <div class="btns"><button class="btn dark full" id="btnDownloadHtml">Baixar este index.html para o GitHub</button></div>
+    <p style="font-size:13px;color:var(--muted)">O botão acima baixa o código desta página já pronto para subir. Se você já está vendo ela publicada, também pode salvar pelo navegador.</p>
+  </article>
+
+  <article class="card">
+    <h2>Como a conta fecha</h2>
+    <p class="sub">A fórmula por trás dos números — para você confiar e ajustar.</p>
+    <div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:14px;font-family:JetBrains Mono,monospace;font-size:13px;line-height:1.7">
+      custo = resina×(1+perda) + energia<br>+ consumíveis + desgaste + mão de obra<br><br>
+      preço = custo × (1+falha) × (1+margem)
+    </div>
+    <h3>Exemplo conferido</h3>
+    <p style="font-size:14px;color:var(--muted);margin:0">65 ml a R$ 180/L = R$ 11,70 de resina → R$ 12,87 com 10% de perda. Somando R$ 3 de consumíveis, R$ 2,50 de desgaste, R$ 0,31 de energia (3 h) e R$ 10 de mão de obra (20 min a R$ 30/h), o custo é R$ 28,68. Com 10% de falha: R$ 31,55. Com 60% de margem: <strong style="color:var(--text)">R$ 50,48–50,57 por peça</strong>, dependendo do arredondamento.</p>
+    <h3>Atalhos úteis</h3>
+    <div class="presets">
+      <button class="chip preset-piece" data-ml="25" data-h="1.8" data-labor="15">Miniatura 32 mm</button>
+      <button class="chip preset-piece" data-ml="65" data-h="3" data-labor="20">Miniatura 54 mm</button>
+      <button class="chip preset-piece" data-ml="180" data-h="6" data-labor="35">Busto 120 mm</button>
+      <button class="chip preset-piece" data-ml="320" data-h="9" data-labor="50">Peça grande oca</button>
+    </div>
+  </article>
+</section>
+
+<p class="foot">Feito para Elegoo Saturn 3 Ultra (12K). Valores padrão são pontos de partida — troque pelo preço que você realmente pagou na resina, na tarifa da sua conta de luz e no valor da sua hora. O PDF é gerado no seu navegador, sem enviar nada para servidor.</p>
+<div class="toast" id="toast"></div>
+
+<script>
+var $=function(id){return document.getElementById(id)};
+var fmt=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+var num=function(id){var v=parseFloat($(id).value);return isNaN(v)?0:v};
+var saved=[]; var counter=1;
+function calc(){
+  var ml=num('ml'), resinPrice=num('resinPrice'), loss=num('loss')/100;
+  var resinBase=ml/1000*resinPrice; var resin=resinBase*(1+loss);
+  var hours=num('hours'); var energy=hours*(num('power')/1000)*num('tariff');
+  var labor=(num('laborMin')/60)*num('hourly');
+  var consum=num('consum'), wear=num('wear'), extra=num('extra');
+  var subtotal=resin+energy+consum+wear+labor+extra;
+  var withFail=subtotal*(1+num('failure')/100);
+  var final=withFail*(1+num('margin')/100);
+  var qty=Math.max(1,Math.round(num('qty')||1)); var total=final*qty; var totalCost=withFail*qty;
+  var profit=final-withFail;
+  return {ml:ml,resin:resin,energy:energy,labor:labor,consum:consum,wear:wear,extra:extra,subtotal:subtotal,withFail:withFail,final:final,qty:qty,total:total,totalCost:totalCost,profit:profit,hours:hours};
+}
+function render(){
+  var c=calc();
+  $('totalPrice').textContent=fmt(c.total); $('unitPrice').textContent=fmt(c.final);
+  $('qtyLabel').textContent=c.qty+(c.qty>1?' unidades':' unidade');
+  $('rResin').textContent=fmt(c.resin); $('rEnergy').textContent=fmt(c.energy);
+  $('rConsum').textContent=fmt(c.consum); $('rWear').textContent=fmt(c.wear);
+  $('rLabor').textContent=fmt(c.labor); $('rExtra').textContent=fmt(c.extra);
+  $('rSubtotal').textContent=fmt(c.subtotal); $('rFailure').textContent=fmt(c.withFail);
+  $('rProfit').textContent=fmt(c.profit); $('rTotalCost').textContent=fmt(c.totalCost);
+  // bar
+  var parts=[c.resin,c.labor,c.consum+c.wear,c.energy+c.extra]; var sum=parts.reduce(function(a,b){return a+b},0)||1;
+  var bar=$('bar'); for(var i=0;i<4;i++){bar.children[i].style.width=(parts[i]/sum*100)+'%'}
+  // quote
+  var now=new Date(); $('qDate').textContent=now.toLocaleDateString('pt-BR');
+  $('qNum').textContent='#'+String(counter).padStart(3,'0');
+  $('qPiece').textContent=$('pieceName').value||'Peça em resina';
+  $('qClient').textContent=$('clientName').value?('— para '+$('clientName').value):'';
+  $('qMeta').textContent=c.ml+' ml • '+c.hours.toLocaleString('pt-BR')+' h de impressão • '+num('laborMin')+' min de acabamento • Qtd. '+c.qty;
+  $('qResin').textContent=fmt(c.resin); $('qOther').textContent=fmt(c.energy+c.consum+c.wear+c.extra);
+  $('qLabor').textContent=fmt(c.labor); $('qTotal').textContent=fmt(c.total);
+  $('qNotes').textContent=$('notes').value||'';
+  return c;
+}
+document.querySelectorAll('input,textarea,select').forEach(function(el){el.addEventListener('input',render)});
+document.querySelectorAll('#resinPresets .chip').forEach(function(ch){ch.addEventListener('click',function(){
+  document.querySelectorAll('#resinPresets .chip').forEach(function(x){x.classList.remove('active')}); ch.classList.add('active');
+  $('resinPrice').value=ch.dataset.price; render();
+})});
+document.querySelectorAll('.preset-piece').forEach(function(b){b.addEventListener('click',function(){
+  $('ml').value=b.dataset.ml; $('hours').value=b.dataset.h; $('laborMin').value=b.dataset.labor; render(); toast('Exemplo carregado: '+b.textContent.trim());
+})});
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2600)}
+function summaryText(c){
+  return 'Orçamento — '+($('pieceName').value||'Peça em resina')+'\nQtd: '+c.qty+' • '+c.ml+' ml • '+c.hours+' h\nResina: '+fmt(c.resin)+' | Mão de obra: '+fmt(c.labor)+'\nCusto com falha: '+fmt(c.withFail)+'\nPreço final: '+fmt(c.total)+' ('+fmt(c.final)+'/un.)';
+}
+$('btnCopy').addEventListener('click',function(){var c=render(); if(navigator.clipboard){navigator.clipboard.writeText(summaryText(c)).then(function(){toast('Resumo copiado ✓')})} });
+$('btnExample').addEventListener('click',function(){$('ml').value=65;$('hours').value=3;$('laborMin').value=20;$('resinPrice').value=180;render();toast('Exemplo de 65 ml carregado')});
+$('btnReset').addEventListener('click',function(){$('pieceName').value='';$('clientName').value='';$('ml').value='';$('hours').value='';$('laborMin').value='';render()});
+$('btnSave').addEventListener('click',function(){
+  var c=render(); var item={n:counter++,name:$('pieceName').value||'Peça em resina',client:$('clientName').value,total:c.total,unit:c.final,qty:c.qty,ml:c.ml,data:JSON.parse(JSON.stringify(c))};
+  saved.unshift(item); renderSaved(); toast('Orçamento #'+String(item.n).padStart(3,'0')+' salvo nesta sessão');
+});
+function renderSaved(){
+  var w=$('savedWrap'); if(!saved.length){w.style.display='none';return} w.style.display='block';
+  $('savedList').innerHTML=saved.map(function(s,i){return '<div class="saved-item"><div><b>#'+String(s.n).padStart(3,'0')+' — '+s.name+'</b><span>'+s.qty+' un. • '+s.ml+' ml • '+fmt(s.total)+'</span></div><div style="display:flex;gap:6px"><button class="mini" onclick="exportPDF('+i+')">PDF</button><button class="mini" onclick="removeSaved('+i+')">Excluir</button></div></div>'}).join('');
+}
+window.removeSaved=function(i){saved.splice(i,1);renderSaved()};
+window.exportPDF=function(i){ if(typeof i==='number'&&saved[i]){ generatePDF(saved[i]); } else { var c=render(); generatePDF({n:counter,name:$('pieceName').value||'Peça em resina',client:$('clientName').value,total:c.total,unit:c.final,qty:c.qty,ml:c.ml,data:c}); } };
+$('btnPdf').addEventListener('click',function(){window.exportPDF()});
+function generatePDF(item){
+  var c=item.data||item; var d=new Date();
+  if(!window.jspdf){ toast('Biblioteca de PDF não carregou — verifique a conexão e tente de novo'); return; }
+  try{
+    var doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    var W=210; var y=18;
+    doc.setFillColor(13,79,74); doc.rect(0,0,W,28,'F');
+    doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.text('ORÇAMENTO',14,y);
+    doc.setFontSize(10); doc.setFont('helvetica','normal'); doc.text('Impressão 3D em resina — Elegoo Saturn 3 Ultra',14,y+6);
+    doc.setFontSize(10); doc.text(d.toLocaleDateString('pt-BR'),W-14,y,{align:'right'}); doc.text('Nº '+String(item.n||counter).padStart(3,'0'),W-14,y+6,{align:'right'});
+    y=40; doc.setTextColor(20,20,20); doc.setFont('helvetica','bold'); doc.setFontSize(14); doc.text(item.name||'Peça em resina',14,y); y+=6;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(90,90,90);
+    if(item.client) {doc.text('Cliente: '+item.client,14,y); y+=5;}
+    doc.text('Quantidade: '+(c.qty||1)+'  •  Resina: '+(c.ml||0)+' ml  •  Tempo: '+(c.hours||0)+' h',14,y); y+=10;
+    doc.setTextColor(20,20,20); doc.setFont('helvetica','bold'); doc.text('Detalhamento por unidade',14,y); y+=4;
+    doc.setDrawColor(200,200,200); doc.line(14,y,W-14,y); y+=7; doc.setFont('helvetica','normal'); doc.setFontSize(11);
+    var rows=[['Resina (com perda)',c.resin],['Energia',c.energy],['Consumíveis',c.consum],['Desgaste (tela + filme)',c.wear],['Mão de obra',c.labor],['Outros',c.extra||0],['Custo com taxa de falha',c.withFail]];
+    rows.forEach(function(r){ doc.text(r[0],14,y); doc.text(fmt(r[1]),W-14,y,{align:'right'}); y+=7; });
+    y+=3; doc.setFillColor(255,241,232); doc.roundedRect(14,y-6,W-28,16,2,2,'F');
+    doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(180,70,20);
+    doc.text('TOTAL',18,y+3); doc.text(fmt(item.total||c.total),W-18,y+3,{align:'right'}); y+=18;
+    doc.setTextColor(90,90,90); doc.setFontSize(9); doc.setFont('helvetica','normal');
+    var notes=$('notes')?$('notes').value:''; if(notes){var lines=doc.splitTextToSize(notes,W-28); doc.text(lines,14,y); y+=lines.length*5+4;}
+    doc.text('Orçamento gerado pela Calculadora 3D Resina (Saturn 3 Ultra). Valores em reais (BRL).',14,282);
+    doc.save('orcamento-'+String(item.n||counter).padStart(3,'0')+'-'+(item.name||'peca').toLowerCase().replace(/[^a-z0-9]+/gi,'-')+'.pdf');
+    toast('PDF gerado — confira seus downloads');
+  }catch(e){ toast('Não consegui gerar o PDF agora. Tente novamente.'); }
+}
+$('btnDownloadHtml').addEventListener('click',function(){
+  var html='<!doctype html>\n'+document.documentElement.outerHTML;
+  var blob=new Blob([html],{type:'text/html'}); var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='index.html'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast('index.html baixado — é esse arquivo que você sobe no GitHub');
+});
+render();
+</script>
+</body>
+</html>
